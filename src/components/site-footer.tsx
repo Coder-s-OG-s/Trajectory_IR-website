@@ -30,6 +30,7 @@ const footerColumns: FooterColumn[] = [
       { label: 'GitHub', href: 'https://github.com/Coder-s-OG-s/Trajectory-IR', external: true },
       { label: 'OpenSSF Best Practices', href: 'https://www.bestpractices.dev/projects/14075', external: true },
       { label: 'License (Apache-2.0)', href: 'https://github.com/Coder-s-OG-s/Trajectory-IR/blob/main/LICENSE', external: true },
+      { label: 'Members', href: '/members' },
       { label: 'Adopters', href: '/docs/adopters' },
     ],
   },
@@ -77,10 +78,10 @@ export function SiteFooter() {
   return (
     <footer className="relative z-10 site-footer bg-[#040d1e]/95 text-white w-full border-t border-white/10 backdrop-blur-xl overflow-hidden select-none">
       <div className="max-w-[1280px] mx-auto px-5 sm:px-8 pt-6 sm:pt-16 pb-4 sm:pb-8">
-        
+
         {/* Main Layout Grid */}
         <div className="flex flex-col lg:flex-row gap-5 sm:gap-16 lg:gap-32 mb-5 sm:mb-16">
-          
+
           {/* Column 1: Logo and Tagline */}
           <div className="flex-shrink-0">
             <div className="flex items-center gap-2.5">
@@ -143,11 +144,11 @@ export function SiteFooter() {
       </div>
 
       {/* TRENDING STARTUP FOOTER: Monumental Full-Width Display Typography (Half-Submerged) */}
-      <div 
+      <div
         className="w-full overflow-hidden flex items-center justify-center pointer-events-none relative pt-1 sm:pt-4 pb-0 mt-2 sm:mt-4 h-[52px] xs:h-[64px] sm:h-[150px] md:h-[200px] lg:h-[240px]"
         aria-hidden="true"
       >
-        <h2 
+        <h2
           className="text-[10vw] xs:text-[10.5vw] sm:text-[9.2vw] md:text-[10.6vw] lg:text-[11.8vw] font-black uppercase tracking-tighter leading-none select-none text-center whitespace-nowrap opacity-50 sm:opacity-45 w-full"
           style={{
             fontFamily: "var(--font-heading), 'Plus Jakarta Sans', system-ui, sans-serif",
