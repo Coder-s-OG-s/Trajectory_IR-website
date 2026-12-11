@@ -666,16 +666,16 @@ function HelicalStage({ progressRef, onHoverCard, onSelectCard }: HelicalStagePr
 
     const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
 
-    // Responsive camera framing so both the 3D helix and 5x2 vertical portrait grid (10 cards) fill the stage cleanly
+    // Responsive camera framing so both the 3D helix and 5x2 (desktop) / 2x5 (mobile) grid fit cleanly
     const updateCameraFraming = () => {
       const w = container.clientWidth;
       const h = Math.max(1, container.clientHeight);
       const aspect = w / h;
       camera.aspect = aspect;
-      if (aspect < 0.75) {
-        camera.position.z = 17.5;
+      if (w < 768) {
+        camera.position.z = aspect < 0.55 ? 15.8 : 13.6;
       } else if (aspect < 1.1) {
-        camera.position.z = 13.6;
+        camera.position.z = 12.6;
       } else if (aspect < 1.4) {
         camera.position.z = 11.0;
       } else {
@@ -883,20 +883,44 @@ function HelicalStage({ progressRef, onHoverCard, onSelectCard }: HelicalStagePr
     const TOTAL_TRAVEL_THETA =
       Math.PI * 2.55 + (cardItems.length - 1) * THETA_SPACING;
 
-    // 5x2 Grid Slot Coordinates (for 10 larger vertical portrait 3:4 cards)
-    const GRID_COLS = 5;
-    const GRID_CARD_SCALE = 1.18;
-    const GRID_GAP_X = 0.24;
-    const GRID_GAP_Y = 0.28;
-    const GRID_SLOT_W = CARD_ARC_WIDTH * GRID_CARD_SCALE;
-    const GRID_SLOT_H = CARD_HEIGHT * GRID_CARD_SCALE;
+    // Desktop: 5x2 Grid | Mobile (< 768px): 2x5 Grid
+    // On mobile 2x5, pair [04 Anya Verma, 05 Soumya Sagar] together on Row 1 so they are always side-by-side
+    const MOBILE_SLOT_ORDER = [0, 1, 4, 2, 3, 5, 6, 7, 8, 9];
+
+    const getGridLayoutConfig = () => {
+      const isMobile = container.clientWidth < 768;
+      if (isMobile) {
+        return {
+          isMobile: true,
+          cols: 2,
+          rows: 5,
+          cardScale: 0.92,
+          gapX: 0.22,
+          gapY: 0.18,
+          offsetY: -0.22,
+        };
+      }
+      return {
+        isMobile: false,
+        cols: 5,
+        rows: 2,
+        cardScale: 1.18,
+        gapX: 0.24,
+        gapY: 0.28,
+        offsetY: -0.16,
+      };
+    };
 
     const getGridSlotPosition = (idx: number) => {
-      const col = idx % GRID_COLS; // 0..4
-      const row = Math.floor(idx / GRID_COLS); // 0 (Top), 1 (Bottom)
-      const x = (col - 2) * (GRID_SLOT_W + GRID_GAP_X);
-      const y = (0.5 - row) * (GRID_SLOT_H + GRID_GAP_Y) - 0.16;
-      return { x, y, z: 0.45, col, row };
+      const cfg = getGridLayoutConfig();
+      const visualIdx = cfg.isMobile ? MOBILE_SLOT_ORDER[idx] ?? idx : idx;
+      const col = visualIdx % cfg.cols;
+      const row = Math.floor(visualIdx / cfg.cols);
+      const slotW = CARD_ARC_WIDTH * cfg.cardScale;
+      const slotH = CARD_HEIGHT * cfg.cardScale;
+      const x = (col - (cfg.cols - 1) / 2) * (slotW + cfg.gapX);
+      const y = ((cfg.rows - 1) / 2 - row) * (slotH + cfg.gapY) + cfg.offsetY;
+      return { x, y, z: 0.45, col, row, cfg };
     };
 
     const smoothstep = (edge0: number, edge1: number, x: number) => {
@@ -967,8 +991,11 @@ function HelicalStage({ progressRef, onHoverCard, onSelectCard }: HelicalStagePr
       topRail.visible = railFade > 0.01;
       bottomRail.visible = railFade > 0.01;
 
-      // Fade in horizontal row divider line between Row 1 and Row 2
-      gridDividerMat.opacity = smoothstep(0.45, 0.92, gridPhaseRaw) * 0.24;
+      // Fade in horizontal row divider line between Row 1 and Row 2 (desktop 5x2 only)
+      const isMobileNow = container.clientWidth < 768;
+      gridDividerMat.opacity = isMobileNow
+        ? 0
+        : smoothstep(0.45, 0.92, gridPhaseRaw) * 0.24;
 
       // Raycast hover detection
       let nextHovered = -1;
@@ -1081,7 +1108,7 @@ function HelicalStage({ progressRef, onHoverCard, onSelectCard }: HelicalStagePr
           const slot = getGridSlotPosition(idx);
 
           // Directional spatial origins:
-          // Left columns (0,1) sweep from Left; Center column (2) rises/drops from Center; Right columns (3,4) sweep from Right
+          // Left side sweeps from Left; Center column rises/drops from Center; Right side sweeps from Right
           let originOffsetX = 0;
           let originOffsetY = -1.4;
           const originOffsetZ = -1.6;
@@ -1089,7 +1116,12 @@ function HelicalStage({ progressRef, onHoverCard, onSelectCard }: HelicalStagePr
           let originRotY = 0;
           let originRotZ = 0;
 
-          if (slot.col < 2) {
+          if (slot.cfg.isMobile) {
+            originOffsetX = slot.col === 0 ? -2.4 : 2.4;
+            originOffsetY = slot.row < 2 ? 0.5 : -0.5;
+            originRotY = slot.col === 0 ? 0.45 : -0.45;
+            originRotZ = slot.col === 0 ? 0.08 : -0.08;
+          } else if (slot.col < 2) {
             originOffsetX = -3.8;
             originOffsetY = slot.row === 0 ? 0.65 : -0.65;
             originRotY = 0.55;
@@ -1112,7 +1144,7 @@ function HelicalStage({ progressRef, onHoverCard, onSelectCard }: HelicalStagePr
           const currentCenterZ =
             slot.z + originOffsetZ * (1 - t) + card.hoverLift * 0.22;
 
-          const hoverScale = GRID_CARD_SCALE + card.hoverLift * 0.03;
+          const hoverScale = slot.cfg.cardScale + card.hoverLift * 0.03;
           eulerTmp.set(
             originRotX * (1 - t),
             originRotY * (1 - t),
