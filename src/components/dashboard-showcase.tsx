@@ -184,7 +184,7 @@ export function DashboardShowcase() {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 p-5 md:p-6 bg-white flex flex-col">
+      <div className="flex-1 min-w-0 p-5 md:p-6 bg-white flex flex-col">
         <div className="mb-5">
           <h2 className="text-xl font-bold text-zinc-900 mb-1.5">{activeSnippet.title}</h2>
           <p className="text-zinc-500 text-[13px] leading-relaxed max-w-2xl">
@@ -217,7 +217,7 @@ export function DashboardShowcase() {
               ))}
             </div>
             {/* Code */}
-            <div className="p-3 overflow-x-auto w-full bg-white select-text">
+            <div className="p-3 overflow-x-auto flex-1 min-w-0 bg-white select-text">
               <div className="whitespace-pre font-mono text-[13px] text-zinc-800 leading-snug">
                 <code>{activeSnippet.code}</code>
               </div>
